@@ -69,6 +69,13 @@ app.get('/users',(_req,res)=>{
     res.json(mockUsers);
 });
 
+app.get('/users/:id', (req, res) => {
+  const user = mockUsers.find(u => u.id === req.params.id);
+  if (!user) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.json(user);
+});
 
 const PORT = 9000;
 app.listen(PORT, () => {

@@ -23,18 +23,15 @@ async function startServer() {
             type Query {
                 getTodos: [Todo]
                 getAllUsers:[User]
+                getUser(id:ID!): User
             }
         `,
-        resolvers: {
-            Query: {
-                getTodos: () => [],
-            },
-        },
         resolvers:{
             Query:{
                 // getTodos:()=>[{id:'1',title:"Kya baat hai",completed:false}]
                 getTodos:async ()=> (await axios.get("http://localhost:9000/todos")).data,
-                getAllUsers:async()=>(await axios.get(`http://localhost:9000/users`)).data,
+                getAllUsers:async()=>   (await axios.get(`http://localhost:9000/users`)).data,
+                getUser:async(_parent,{id})=> (await axios.get(`http://localhost:9000/users/${id}`)).data
             }
         }
     });
