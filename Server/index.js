@@ -2,11 +2,19 @@ import express from 'express';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import cors from 'cors';
-
+import axios from 'axios';
 async function startServer() {
     const app = express();
     const server = new ApolloServer({
         typeDefs: `
+            type User{
+                id:ID!
+                name:String!
+                username:String!
+                email:String!
+                phone:String!
+                website:String!
+            }
             type Todo {
                 id: ID!
                 title: String!
@@ -14,6 +22,7 @@ async function startServer() {
             }
             type Query {
                 getTodos: [Todo]
+                getAllUsers:[User]
             }
         `,
         resolvers: {
@@ -21,7 +30,13 @@ async function startServer() {
                 getTodos: () => [],
             },
         },
-        resolvers:{}
+        resolvers:{
+            Query:{
+                // getTodos:()=>[{id:'1',title:"Kya baat hai",completed:false}]
+                getTodos:async ()=> (await axios.get("http://localhost:9000/todos")).data,
+                getAllUsers:async()=>(await axios.get(`http://localhost:9000/users`)).data,
+            }
+        }
     });
 
     await server.start();
